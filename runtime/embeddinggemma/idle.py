@@ -30,11 +30,11 @@ PRIORITY = 98              # after every query (0), plan (1) and document batch 
 
 
 def release_accelerator():
-    """Give cached accelerator memory back to the system. Nothing to do on CPU."""
+    """Give cached accelerator memory back to the system. Nothing to do on CPU. The torch used is the one service.main()
+    loaded: only service.py imports the model libraries (brain is standard library only, .github/scripts/pr_report.py)."""
     gc.collect()
-    try:
-        import torch
-    except ImportError:
+    torch = sys.modules.get('torch')
+    if torch is None:
         return
     if getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available():
         torch.mps.empty_cache()

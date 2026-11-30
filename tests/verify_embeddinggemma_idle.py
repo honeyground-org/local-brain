@@ -112,7 +112,7 @@ def main():
         check('a vector from idle.py is the one service.Runtime returns', a == b)
         check("the identity still hashes service.py's own text (main() reads service.__file__)",
               Path(service.__file__).name == 'service.py'
-              and "Path(__file__).read_text(encoding='utf-8') + Path(embedplan.__file__)" in Path(service.__file__).read_text())
+              and "Path(__file__).read_text(encoding='utf-8') + Path(embedplan.__file__)" in Path(service.__file__).read_text(encoding='utf-8'))
         chosen = []
         original = service.main
         service.main = lambda: chosen.append(service.Runtime)
