@@ -22,7 +22,8 @@ model's terms and signing in to Hugging Face). Run it again afterwards; every st
 - It never falls back to a paid or remote engine when a step fails. It says which step failed.
 
 Standard library only, like the rest of `brain/`; the model libraries are only ever imported by
-`runtime/embeddinggemma/service.py`, inside that environment.
+`runtime/embeddinggemma/service.py` (run through `idle.py`, which gives the accelerator cache back while it
+waits), inside that environment.
 """
 from __future__ import annotations
 
@@ -358,7 +359,9 @@ def step_model(say: Callable[[str], None]) -> dict:
 
 
 def service_argv(snap: str, device: str) -> List[str]:
-    return [venv_python(), os.path.join(ROOT, "runtime", "embeddinggemma", "service.py"),
+    # idle.py runs service.py's main() and gives the accelerator cache back while it waits; the vector space stays
+    # service.py's (runtime/embeddinggemma/idle.py).
+    return [venv_python(), os.path.join(ROOT, "runtime", "embeddinggemma", "idle.py"),
             "--model-path", snap, "--revision", REVISION,
             "--manifest", manifest_path(),
             "--cache", os.path.join(home(), "embeddinggemma-cache.sqlite"),
